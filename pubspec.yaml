@@ -1,0 +1,31 @@
+name: cerbero
+description: "Cerbero - auditor de seguridad personal de contraseñas (Proyecto 2, 2.º DAM)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Base de datos SQLite cifrada con SQLCipher
+  sqflite_sqlcipher: ^3.1.0
+  path: ^1.9.0
+  # Guardar sal, verificador y clave de sesión en el Keystore de Android
+  flutter_secure_storage: ^9.2.2
+  # Huella dactilar
+  local_auth: ^2.3.0
+  # Derivación de clave (PBKDF2) y cifrado AES-256-GCM
+  cryptography: ^2.7.0
+  cryptography_flutter: ^2.3.2
+  # Gestión de estado
+  provider: ^6.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
