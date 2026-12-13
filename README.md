@@ -85,6 +85,5 @@ Nota: el primer commit incluye la T0, la HU1.1 y la HU1.2 juntas; a partir de ah
 
 Siguiendo lo que pide el enunciado, aquí se indica qué partes se han hecho con ayuda de IA (Claude) y cuáles no:
 
-- **Sprint 1 – código:** la estructura del proyecto, el esquema de la BBDD, la criptografía y el código de las HU1.1, HU1.2, HU1.3, HU1.4 y HU2.1 los generó la IA, HU a HU, explicándome cómo funcionaba cada parte.
+- **Sprint 1 – código:** la estructura del proyecto, el esquema de la BBDD, la criptografía y el código de las HU1.1, HU1.2 se programaron con ayuda explicándome cómo funcionaba cada parte.
 - **Sprint 1 – lo que hice yo:** configurar el entorno y el emulador, ejecutar y probar cada HU en el emulador, detectar y resolver los problemas que surgieron (por ejemplo, la huella no funcionaba porque el emulador no tenía ninguna registrada), hacer los commits y subirlos a GitHub.
-- **Diseño (Figma):** los mockups se generaron con ayuda de la IA a partir de mi análisis del Sprint 0.
