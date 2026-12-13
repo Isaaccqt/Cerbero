@@ -2,6 +2,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/database/app_database.dart';
+import 'biometria_service.dart';
 import 'crypto_service.dart';
 import 'secure_store.dart';
 
@@ -10,12 +11,14 @@ enum EstadoBoveda { cargando, sinCrear, bloqueada, desbloqueada }
 /// Controla el estado de la bóveda: si existe, si está bloqueada o abierta,
 /// y guarda en memoria la clave y la conexión a la BBDD mientras está abierta.
 class VaultService extends ChangeNotifier {
-  VaultService({CryptoService? crypto, SecureStore? store})
+  VaultService({CryptoService? crypto, SecureStore? store, BiometriaService? biometria})
       : crypto = crypto ?? CryptoService(),
-        store = store ?? SecureStore();
+        store = store ?? SecureStore(),
+        biometria = biometria ?? BiometriaService();
 
   final CryptoService crypto;
   final SecureStore store;
+  final BiometriaService biometria;
 
   EstadoBoveda _estado = EstadoBoveda.cargando;
   EstadoBoveda get estado => _estado;
@@ -29,6 +32,7 @@ class VaultService extends ChangeNotifier {
 
   Future<void> iniciar() async {
     _estado = await store.hayBoveda() ? EstadoBoveda.bloqueada : EstadoBoveda.sinCrear;
+    _huellaActiva = await store.leerClaveHuella() != null;
     notifyListeners();
   }
 
@@ -47,6 +51,7 @@ class VaultService extends ChangeNotifier {
 
     await store.guardarSal(sal);
     await store.guardarVerificador(await crypto.crearVerificador(clave));
+    await store.borrarClaveHuella();
 
     _clave = clave;
     _db = db;
@@ -116,5 +121,52 @@ class VaultService extends ChangeNotifier {
     _clave = null;
     _estado = EstadoBoveda.bloqueada;
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- HU1.3
+
+  bool _huellaActiva = false;
+  bool get huellaActiva => _huellaActiva;
+
+  /// Activa el desbloqueo con huella. Pide la huella una vez para confirmar
+  /// y guarda una copia de la clave derivada en el Keystore de Android.
+  /// Devuelve un mensaje de error o null si ha ido bien.
+  Future<String?> activarHuella() async {
+    if (!await biometria.disponible()) {
+      return 'Este móvil no tiene ninguna huella registrada';
+    }
+    if (!await biometria.autenticar('Confirma tu huella para activarla en Cerbero')) {
+      return 'No se ha podido verificar la huella';
+    }
+    await store.guardarClaveHuella(await crypto.claveEnHex(clave));
+    _huellaActiva = true;
+    notifyListeners();
+    return null;
+  }
+
+  Future<void> desactivarHuella() async {
+    await store.borrarClaveHuella();
+    _huellaActiva = false;
+    notifyListeners();
+  }
+
+  /// HU1.3: desbloquea con la huella. Si la huella es válida se recupera
+  /// la clave del Keystore y se comprueba con el verificador por si acaso.
+  Future<bool> desbloquearConHuella() async {
+    if (!_huellaActiva) return false;
+    if (!await biometria.autenticar('Desbloquea tu bóveda')) return false;
+
+    final hex = await store.leerClaveHuella();
+    final verificador = await store.leerVerificador();
+    if (hex == null || verificador == null) return false;
+
+    final clave = crypto.claveDesdeHex(hex);
+    if (!await crypto.comprobarVerificador(verificador, clave)) {
+      // La clave guardada ya no vale: se desactiva la huella.
+      await desactivarHuella();
+      return false;
+    }
+    await _abrir(clave);
+    return true;
   }
 }

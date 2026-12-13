@@ -21,12 +21,45 @@ class InicioScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.lock_open, size: 56, color: AppColors.estadoBien),
-          SizedBox(height: 12),
-          Text('Bóveda abierta', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-        ]),
+      body: Column(children: [
+        const Expanded(
+          child: Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.lock_open, size: 56, color: AppColors.estadoBien),
+              SizedBox(height: 12),
+              Text('Bóveda abierta', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            ]),
+          ),
+        ),
+        // Provisional hasta tener la pantalla de Ajustes (HU5.3).
+        const _InterruptorHuella(),
+        const SizedBox(height: 24),
+      ]),
+    );
+  }
+}
+
+class _InterruptorHuella extends StatelessWidget {
+  const _InterruptorHuella();
+
+  @override
+  Widget build(BuildContext context) {
+    final vault = context.watch<VaultService>();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Card(
+        child: SwitchListTile(
+          secondary: const Icon(Icons.fingerprint),
+          title: const Text('Desbloquear con huella'),
+          value: vault.huellaActiva,
+          onChanged: (activar) async {
+            if (!activar) return vault.desactivarHuella();
+            final error = await vault.activarHuella();
+            if (error != null && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+            }
+          },
+        ),
       ),
     );
   }

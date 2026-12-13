@@ -22,6 +22,21 @@ class _DesbloqueoScreenState extends State<DesbloqueoScreen> {
   Timer? _cuentaAtras;
 
   @override
+  void initState() {
+    super.initState();
+    // Si la huella está activada, se pide nada más abrir la pantalla.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && context.read<VaultService>().huellaActiva) _usarHuella();
+    });
+  }
+
+  Future<void> _usarHuella() async {
+    final ok = await context.read<VaultService>().desbloquearConHuella();
+    if (!mounted || ok) return;
+    setState(() => _error = 'No se ha podido desbloquear con la huella');
+  }
+
+  @override
   void dispose() {
     _pass.dispose();
     _cuentaAtras?.cancel();
@@ -57,7 +72,8 @@ class _DesbloqueoScreenState extends State<DesbloqueoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final espera = context.watch<VaultService>().segundosEspera;
+    final vault = context.watch<VaultService>();
+    final espera = vault.segundosEspera;
     final bloqueadoPorFallos = espera > 0;
     return Scaffold(
       body: SafeArea(
@@ -103,7 +119,14 @@ class _DesbloqueoScreenState extends State<DesbloqueoScreen> {
                         height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
                     : const Text('Desbloquear'),
               ),
-              // HU1.3: aquí irá el botón "Usar huella dactilar".
+              if (vault.huellaActiva) ...[
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  onPressed: _comprobando ? null : _usarHuella,
+                  icon: const Icon(Icons.fingerprint),
+                  label: const Text('Usar huella dactilar', style: TextStyle(fontSize: 15)),
+                ),
+              ],
               const Spacer(),
               const Text(
                 'Tus contraseñas se guardan cifradas solo en este móvil',
