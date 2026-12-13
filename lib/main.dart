@@ -7,5 +7,5 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // Usa las implementaciones nativas de Android para PBKDF2/AES (mucho más rápidas).
   FlutterCryptography.enable();
-  runApp(const CerberoApp());
+  runApp(CerberoApp());
 }

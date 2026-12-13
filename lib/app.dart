@@ -6,9 +6,12 @@ import 'services/vault_service.dart';
 import 'ui/screens/crear_maestra_screen.dart';
 import 'ui/screens/desbloqueo_screen.dart';
 import 'ui/screens/inicio_screen.dart';
+import 'ui/widgets/autobloqueo.dart';
 
 class CerberoApp extends StatelessWidget {
-  const CerberoApp({super.key});
+  CerberoApp({super.key});
+
+  final _navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +21,9 @@ class CerberoApp extends StatelessWidget {
         title: 'Cerbero',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.claro(),
+        navigatorKey: _navigatorKey,
+        builder: (context, child) =>
+            Autobloqueo(navigatorKey: _navigatorKey, child: child!),
         home: const _Puerta(),
       ),
     );

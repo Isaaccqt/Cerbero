@@ -47,16 +47,14 @@ class VaultService extends ChangeNotifier {
 
     // Por si quedara una BBDD de una instalación anterior.
     await AppDatabase.borrarFichero();
-    final db = await AppDatabase.abrir(await crypto.claveEnHex(clave));
 
     await store.guardarSal(sal);
     await store.guardarVerificador(await crypto.crearVerificador(clave));
     await store.borrarClaveHuella();
+    _huellaActiva = false;
 
-    _clave = clave;
-    _db = db;
-    _estado = EstadoBoveda.desbloqueada;
-    notifyListeners();
+    // Abre (y crea) la BBDD cifrada con esa clave.
+    await _abrir(clave);
   }
 
   // ---------------------------------------------------------------- HU1.2
@@ -106,6 +104,7 @@ class VaultService extends ChangeNotifier {
 
   Future<void> _abrir(SecretKey clave) async {
     _db = await AppDatabase.abrir(await crypto.claveEnHex(clave));
+    _minutosBloqueo = await _leerMinutosBloqueo();
     _clave = clave;
     _fallos = 0;
     _bloqueadoHasta = null;
@@ -134,9 +133,13 @@ class VaultService extends ChangeNotifier {
   Future<String?> activarHuella() async {
     final motivo = await biometria.motivoNoDisponible();
     if (motivo != null) return motivo;
-    if (!await biometria.autenticar('Confirma tu huella para activarla en Cerbero')) {
-      return 'No se ha podido verificar la huella';
-    }
+    // Mientras sale el diálogo del sistema no se debe bloquear la bóveda.
+    _dialogoSistemaAbierto = true;
+    final ok = await biometria
+        .autenticar('Confirma tu huella para activarla en Cerbero')
+        .whenComplete(() => _dialogoSistemaAbierto = false);
+    if (!ok) return 'No se ha podido verificar la huella';
+    if (_estado != EstadoBoveda.desbloqueada) return 'La bóveda se ha bloqueado';
     await store.guardarClaveHuella(await crypto.claveEnHex(clave));
     _huellaActiva = true;
     notifyListeners();
@@ -167,5 +170,25 @@ class VaultService extends ChangeNotifier {
     }
     await _abrir(clave);
     return true;
+  }
+
+  // ---------------------------------------------------------------- HU1.4
+
+  int _minutosBloqueo = 2;
+
+  /// Minutos sin tocar la app tras los que se bloquea sola.
+  int get minutosBloqueo => _minutosBloqueo;
+
+  bool _dialogoSistemaAbierto = false;
+
+  /// true mientras se muestra un diálogo del sistema (huella), para que
+  /// el autobloqueo no lo confunda con que la app ha pasado a segundo plano.
+  bool get dialogoSistemaAbierto => _dialogoSistemaAbierto;
+
+  Future<int> _leerMinutosBloqueo() async {
+    final filas = await db.db.query('ajuste',
+        columns: ['valor'], where: 'clave = ?', whereArgs: ['minutos_bloqueo']);
+    if (filas.isEmpty) return 2;
+    return int.tryParse(filas.first['valor'] as String) ?? 2;
   }
 }
