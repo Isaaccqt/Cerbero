@@ -132,9 +132,8 @@ class VaultService extends ChangeNotifier {
   /// y guarda una copia de la clave derivada en el Keystore de Android.
   /// Devuelve un mensaje de error o null si ha ido bien.
   Future<String?> activarHuella() async {
-    if (!await biometria.disponible()) {
-      return 'Este móvil no tiene ninguna huella registrada';
-    }
+    final motivo = await biometria.motivoNoDisponible();
+    if (motivo != null) return motivo;
     if (!await biometria.autenticar('Confirma tu huella para activarla en Cerbero')) {
       return 'No se ha podido verificar la huella';
     }
