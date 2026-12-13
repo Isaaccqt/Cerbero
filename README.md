@@ -63,10 +63,28 @@ flutter test
 | Sprint 3 | Auditoría (repetidas y filtradas), puntuación y alertas |
 | Sprint 4 | Recordatorios, evolución, copia de seguridad y ajustes |
 
+## Descargar la app
+
+La última versión compilada (APK) está en la sección **Releases** del repositorio.
+Para instalarla en un móvil Android hay que permitir la instalación desde fuentes desconocidas.
+
+## Estado del Sprint 1
+
+| HU | Descripción | Estado |
+| --- | --- | --- |
+| T0 | Estructura del proyecto, BBDD cifrada y servicio de criptografía | Hecha |
+| HU1.1 | Crear contraseña maestra | Hecha |
+| HU1.2 | Desbloquear con la contraseña maestra (con límite de intentos) | Hecha |
+| HU1.3 | Desbloquear con huella | Hecha |
+| HU1.4 | Autobloqueo por inactividad y al pasar a segundo plano | Hecha |
+| HU2.1 | Añadir cuenta con contraseña cifrada | Hecha |
+
+Nota: el primer commit incluye la T0, la HU1.1 y la HU1.2 juntas; a partir de ahí hay un commit por HU.
+
 ## Uso de IA en el proyecto
 
 Siguiendo lo que pide el enunciado, aquí se indica qué partes se han hecho con ayuda de IA (Claude) y cuáles no:
 
-- **Sprint 1 – base del proyecto (T0):** la estructura inicial, el `pubspec.yaml`, el esquema de la base de datos, el servicio de criptografía, el almacenamiento seguro, el tema y los tests iniciales los generó la IA. Yo los he revisado, ejecutado y subido.
-- **Sprint 1 – historias de usuario:** *(completar al terminar cada HU: qué hice yo y qué me ayudó la IA)*
+- **Sprint 1 – código:** la estructura del proyecto, el esquema de la BBDD, la criptografía y el código de las HU1.1, HU1.2, HU1.3, HU1.4 y HU2.1 los generó la IA, HU a HU, explicándome cómo funcionaba cada parte.
+- **Sprint 1 – lo que hice yo:** configurar el entorno y el emulador, ejecutar y probar cada HU en el emulador, detectar y resolver los problemas que surgieron (por ejemplo, la huella no funcionaba porque el emulador no tenía ninguna registrada), hacer los commits y subirlos a GitHub.
 - **Diseño (Figma):** los mockups se generaron con ayuda de la IA a partir de mi análisis del Sprint 0.
